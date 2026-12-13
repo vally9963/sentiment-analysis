@@ -1,0 +1,11 @@
+# Python 3.11. konlpy (Okt) also needs Java (JDK 8+).
+streamlit==1.46.1
+pandas==2.3.1
+matplotlib==3.10.3
+scikit-learn==1.7.0
+joblib==1.5.1
+konlpy==0.6.0
+jpype1==1.5.1
+beautifulsoup4==4.13.4
+selenium==4.34.2
+webdriver-manager==4.0.2
