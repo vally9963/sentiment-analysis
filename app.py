@@ -18,8 +18,8 @@ def load_all_models():
         return None, None, None, None, None
 
     # 이진 분류 모델 경로
-    binary_model_path = Path("outputs/final_model/final_sentiment_model.pkl")
-    binary_vectorizer_path = Path("outputs/final_model/final_tfidf_vectorizer.pkl")
+    binary_model_path = Path("outputs/models/sentiment_model.pkl")
+    binary_vectorizer_path = Path("outputs/models/tfidf_vectorizer.pkl")
 
     # 다중 클래스 분류 모델 경로
     multi_model_path = Path("outputs/multiclass_model/multiclass_sentiment_model.pkl")
@@ -27,7 +27,7 @@ def load_all_models():
 
     # 파일 존재 여부 확인
     if not binary_model_path.exists() or not multi_model_path.exists():
-        st.error("학습된 모델 파일(.pkl)을 모두 찾을 수 없습니다. `train_crawled.py`와 `train_multiclass.py`를 먼저 실행해주세요.")
+        st.error("학습된 모델 파일(.pkl)을 모두 찾을 수 없습니다. `train.py`와 `train_multiclass.py`를 먼저 실행해주세요.")
         return None, None, None, None, None
     
     # 모델 로딩
