@@ -46,7 +46,17 @@ def main():
     accuracy = accuracy_score(y_val, val_pred)
     print(f"모델 검증 정확도: {accuracy:.4f}")
 
-    # 7. 학습된 모델 및 벡터라이저 저장
+    # NSMC 테스트셋(ratings_test) 평가
+    test_df = load_data(file_type="test")
+    if test_df is not None:
+        # 학습에 쓰지 않은 데이터이므로 결측치만 제거 (중복 리뷰는 유지)
+        test_df.dropna(subset=['document'], inplace=True)
+        test_df = preprocess_df(test_df)
+        X_test = tfidf_vectorizer.transform(test_df['document'])
+        test_accuracy = accuracy_score(test_df['label'], model.predict(X_test))
+        print(f"NSMC 테스트 정확도: {test_accuracy:.4f} ({len(test_df):,}건)")
+
+    # 7.학습된 모델 및 벡터라이저 저장
     output_dir = Path("outputs/models")
     output_dir.mkdir(parents=True, exist_ok=True) # 폴더가 없으면 생성
 

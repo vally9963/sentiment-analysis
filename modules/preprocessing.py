@@ -1,6 +1,9 @@
 import re
 from konlpy.tag import Okt
 
+# 형태소 분석기는 생성 비용이 크므로 한 번만 만들어 재사용
+okt = Okt()
+
 def text_preprocess(text):
     """
     텍스트 전처리 함수: 한글 클리닝, 토큰화, 불용어 제거
@@ -15,7 +18,6 @@ def text_preprocess(text):
     cleaned_text = re.sub('[^가-힣ㄱ-ㅎㅏ-ㅣ ]', '', str(text))
     
     # 2. 형태소 분석기(Okt)를 사용한 토큰화
-    okt = Okt()
     tokens = okt.morphs(cleaned_text, stem=True) # 어간 추출(stemming)
     
     # 3. 불용어(Stopwords) 정의 및 제거

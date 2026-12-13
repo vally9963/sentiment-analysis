@@ -6,7 +6,8 @@
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedKFold, cross_val_predict
+from sklearn.pipeline import make_pipeline
 from sklearn.metrics import accuracy_score, classification_report
 import joblib
 from pathlib import Path
@@ -64,25 +65,29 @@ def run_multiclass_training_pipeline(data_path):
     # 텍스트 전처리
     df = preprocess_df(df)
 
-    # 벡터화
-    tfidf_vectorizer = TfidfVectorizer(min_df=3, ngram_range=(1, 2))
-    X_tfidf = tfidf_vectorizer.fit_transform(df['document'])
+    X = df['document']
     y = df['label']
 
-    # 데이터 분리
-    X_train, X_val, y_train, y_val = train_test_split(X_tfidf, y, test_size=0.2, random_state=42, stratify=y)
-    
-    # 모델 학습 (LogisticRegression은 다중 클래스를 자동으로 지원합니다)
-    print("\n로지스틱 회귀 (다중 클래스) 모델 학습을 시작합니다...")
-    model = LogisticRegression(C=3.5, random_state=42, max_iter=1000)
-    model.fit(X_train, y_train)
-    
-    # 모델 평가
-    val_pred = model.predict(X_val)
-    accuracy = accuracy_score(y_val, val_pred)
-    print(f"\n모델 검증 정확도: {accuracy:.4f}")
+    # 벡터라이저와 모델을 묶어, 각 fold의 학습 데이터로만 벡터라이저를 학습
+    pipeline = make_pipeline(
+        TfidfVectorizer(min_df=3, ngram_range=(1, 2)),
+        LogisticRegression(C=3.5, random_state=42, max_iter=1000),
+    )
+
+    # 모델 평가: 5-fold 교차 검증
+    print("\n5-fold 교차 검증을 시작합니다...")
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    cv_pred = cross_val_predict(pipeline, X, y, cv=cv)
+    accuracy = accuracy_score(y, cv_pred)
+    print(f"\n5-fold 교차 검증 정확도: {accuracy:.4f}")
+    print(f"(전부 다수 클래스로 답할 때: {y.value_counts(normalize=True).max():.4f})")
     print("\n[상세 평가 리포트]")
-    print(classification_report(y_val, val_pred, target_names=['부정(0)', '긍정(1)', '중립(2)']))
+    print(classification_report(y, cv_pred, target_names=['부정(0)', '긍정(1)', '중립(2)']))
+
+    # 평가가 끝난 뒤 전체 데이터로 최종 모델 학습
+    print("\n로지스틱 회귀 (다중 클래스) 최종 모델 학습을 시작합니다...")
+    pipeline.fit(X, y)
+    tfidf_vectorizer, model = pipeline[0], pipeline[1]
 
     # 모델 저장
     output_dir = Path("outputs/multiclass_model")
